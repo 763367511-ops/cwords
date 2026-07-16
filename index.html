@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>趣味C++ 全课时单词学习</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',system-ui,sans-serif;background:#f0f4f8;min-height:100vh;color:#1a202c;}
+.app{max-width:900px;margin:0 auto;padding:12px 12px 60px;}
+.wechat-tip{display:none;background:#fffbe6;border:1px solid #ffe58f;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#614700;line-height:1.5;}
+.wechat-tip strong{color:#d46b08;}
+.page-header{text-align:center;padding:20px 16px 16px;background:white;border-radius:16px;border:1px solid #e2e8f0;margin-bottom:14px;}
+.page-header .label{font-size:12px;color:#718096;margin-bottom:4px;letter-spacing:1px;}
+.page-header h1{font-size:22px;font-weight:700;color:#1a202c;margin-bottom:4px;}
+.page-header .sub{font-size:13px;color:#a0aec0;}
+.voice-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:20px;border:1px solid #90cdf4;background:#ebf8ff;font-size:13px;font-family:inherit;cursor:pointer;color:#185FA5;margin-top:12px;}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1.5px solid #e2e8f0;background:white;font-size:12px;font-weight:600;cursor:pointer;color:#718096;white-space:nowrap;}
+.tab.active{color:white;border-color:transparent;}
+.tab[data-cat="soft"].active{background:#0F6E56;}
+.tab[data-cat="hard"].active{background:#185FA5;}
+.tab[data-cat="l2"].active{background:#6B46C1;}
+.tab[data-cat="l3"].active{background:#C05621;}
+.tab[data-cat="l4"].active{background:#97266D;}
+.tab[data-cat="l5"].active{background:#276749;}
+.tab[data-cat="l6"].active{background:#3730a3;}
+.detail-panel{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:14px;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.08);position:sticky;top:0;z-index:100;}
+.detail-inner{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;}
+.detail-cat{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:8px;font-weight:600;}
+.detail-word{font-size:2rem;font-weight:700;font-family:'Consolas','Courier New',monospace;margin-bottom:2px;line-height:1.2;}
+.detail-phonetic{font-size:14px;color:#718096;margin-bottom:6px;font-style:italic;}
+.detail-meaning{font-size:15px;color:#1a202c;font-weight:700;margin-bottom:2px;}
+.detail-desc{font-size:12px;color:#a0aec0;margin-bottom:12px;}
+.btn-say{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:8px 16px;cursor:pointer;background:white;border:1px solid #cbd5e0;border-radius:10px;color:#1a202c;font-family:inherit;}
+.btn-slow{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:8px 16px;cursor:pointer;background:#fffbeb;border:1px solid #f6d860;border-radius:10px;color:#92400e;font-family:inherit;}
+.say-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.anim-box{background:#f7fafc;border-radius:12px;height:180px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;}
+.section-header h2{font-size:15px;font-weight:700;}
+.s-badge{font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;}
+.s-count{font-size:12px;color:#a0aec0;margin-left:auto;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:20px;}
+.word-card{background:white;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center;user-select:none;}
+.word-card.active{border-width:2px;}
+.card-icon{font-size:22px;margin-bottom:4px;display:block;line-height:1;}
+.card-word{font-size:13px;font-weight:700;font-family:'Consolas','Courier New',monospace;margin-bottom:2px;}
+.card-ph{font-size:10px;color:#a0aec0;margin-bottom:3px;}
+.card-mn{font-size:10px;color:#718096;}
+@media(max-width:600px){
+  .app{padding:10px 10px 60px;}
+  .page-header h1{font-size:18px;}
+  .detail-inner{grid-template-columns:1fr;}
+  .anim-box{height:150px;}
+  .detail-word{font-size:1.7rem;}
+  .cards-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;}
+  .word-card{padding:10px 6px;}
+}
+@media(min-width:700px){
+  .detail-panel{position:sticky;top:12px;z-index:100;}
+  .app{padding:16px 16px 60px;}
+}
+@keyframes goRight{0%{transform:translateX(-50px);}80%{transform:translateX(50px);}100%{transform:translateX(-50px);}}
+@keyframes goLeft{0%{transform:translateX(50px);}80%{transform:translateX(-50px);}100%{transform:translateX(50px);}}
+@keyframes bounce{0%,100%{transform:translateY(0);}45%{transform:translateY(-50px);}}
+@keyframes fall{0%{transform:translateY(-45px);opacity:0;}20%{opacity:1;}80%{transform:translateY(32px);}90%{transform:translateY(28px) scaleX(1.3) scaleY(0.7);}100%{transform:translateY(32px);}}
+@keyframes catchUp{0%,65%{transform:translateY(12px);}85%,100%{transform:translateY(0);}}
+@keyframes pressBtn{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.15;}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+@keyframes curtL{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+@keyframes curtR{0%{transform:translateX(0);}100%{transform:translateX(50%);}}
+@keyframes expand{0%{transform:scale(0);opacity:0.9;}100%{transform:scale(3);opacity:0;}}
+@keyframes fadeUp{0%,100%{opacity:0;transform:translateY(6px);}30%,70%{opacity:1;transform:translateY(0);}}
+@keyframes ripple{0%{transform:scale(0);opacity:0.9;}100%{transform:scale(4);opacity:0;}}
+@keyframes flash{0%,100%{opacity:0;}10%,30%{opacity:1;}20%{opacity:0.2;}}
+@keyframes swing{0%,100%{transform:rotate(-20deg);}50%{transform:rotate(20deg);}}
+@keyframes popIn{from{opacity:0;transform:scale(0);}to{opacity:1;transform:scale(1);}}
+@keyframes paperSlide{0%{transform:translateY(-35px);opacity:0;}20%,70%{transform:translateY(0);opacity:1;}100%{transform:translateY(6px);opacity:0;}}
+@keyframes moveBlock{0%,100%{transform:translateX(-30px);}50%{transform:translateX(30px);}}
+@keyframes rain{0%{transform:translateY(-10px);opacity:0;}80%{opacity:1;}100%{transform:translateY(60px);opacity:0;}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+@keyframes slideIn{from{transform:translateX(-40px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes barGrow{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+@keyframes swap1{0%,100%{transform:translateX(0);}50%{transform:translateX(44px);}}
+@keyframes swap2{0%,100%{transform:translateX(0);}50%{transform:translateX(-44px);}}
+/* 搜索栏 */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-input{width:100%;padding:11px 40px 11px 40px;border-radius:24px;border:1.5px solid #e2e8f0;background:white;font-size:14px;font-family:inherit;color:#1a202c;outline:none;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.search-input:focus{border-color:#90cdf4;box-shadow:0 0 0 3px rgba(144,205,244,0.25);}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;}
+.search-clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;color:#a0aec0;display:none;padding:2px;}
+.search-results{display:none;}
+.search-results .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;}
+.search-empty{text-align:center;padding:40px 20px;color:#a0aec0;font-size:14px;}
+</style>
+</head>
+<body>
+<div id="wechat-tip" class="wechat-tip">📢 <strong>提示：</strong>您正在微信内置浏览器中打开，<strong>发音功能可能无效</strong>。请点击右上角 <strong>···</strong> → <strong>在浏览器中打开</strong>，即可正常使用所有功能。</div>
+<div class="app">
+  <div class="page-header">
+    <p class="label">核桃编程 · 信奥科技特长生班 · L1–L6</p>
+    <h1>趣味 C++ 全课时单词学习</h1>
+    <p class="sub">97 个单词 · 点击卡片收听发音，查看场景动画</p>
+    <button id="voice-btn" class="voice-btn" onclick="toggleGender()">
+      <span id="voice-icon">👨</span>
+      <span id="voice-label">男声</span>
+    </button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text" placeholder="搜索单词、中文释义…" oninput="doSearch(this.value)" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+  </div>
+  <div class="search-results" id="search-results">
+    <div class="cards-grid" id="search-grid"></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panel" class="detail-panel">
+    <div class="detail-inner">
+      <div>
+        <span id="d-cat" class="detail-cat"></span>
+        <div id="d-word" class="detail-word"></div>
+        <div id="d-phonetic" class="detail-phonetic"></div>
+        <div id="d-meaning" class="detail-meaning"></div>
+        <div id="d-desc" class="detail-desc"></div>
+        <div class="say-row">
+          <button class="btn-say" onclick="sayCurrent()">🔊 再听一次</button>
+          <button class="btn-slow" onclick="saySlow()">🐢 慢读</button>
+        </div>
+      </div>
+      <div class="anim-box" id="anim-box"></div>
+    </div>
+  </div>
+  <div id="sections"></div>
+</div>
+<script>
+var catStyle={
+  soft:{P:'#0F6E56',L:'#9FE1CB',B:'#e6fffa',label:'L1 软件单词',badge:'控制流程',em:'💻'},
+  hard:{P:'#185FA5',L:'#B5D4F4',B:'#ebf8ff',label:'L1 硬件单词',badge:'内置功能',em:'🖥️'},
+  l2:  {P:'#6B46C1',L:'#D6BCFA',B:'#faf5ff',label:'L2 新词',badge:'条件判断',em:'🔀'},
+  l3:  {P:'#C05621',L:'#FBD38D',B:'#fffaf0',label:'L3 新词',badge:'循环嵌套',em:'🔁'},
+  l4:  {P:'#97266D',L:'#FBB6CE',B:'#fff5f7',label:'L4 新词',badge:'数组运算',em:'📊'},
+  l5:  {P:'#276749',L:'#9AE6B4',B:'#f0fff4',label:'L5 新词',badge:'OJ调试',em:'🐛'},
+  l6:  {P:'#3730a3',L:'#C7D2FE',B:'#eef2ff',label:'L6 新词',badge:'函数进阶',em:'fn'},
+};
+
+var words=[
+  {word:'forward',ph:'/ˈfɔːrwərd/',mn:'向前移动',ds:'让角色往前走一步',cat:'soft',ic:'➡️'},
+  {word:'jump',ph:'/dʒʌmp/',mn:'跳跃',ds:'让角色向上跳起来',cat:'soft',ic:'⬆️'},
+  {word:'back',ph:'/bæk/',mn:'向后移动',ds:'让角色往后退一步',cat:'soft',ic:'⬅️'},
+  {word:'catch',ph:'/kætʃ/',mn:'捕获 / 接住',ds:'接住掉落的物体',cat:'soft',ic:'✋'},
+  {word:'if',ph:'/ɪf/',mn:'如果',ds:'条件满足时执行代码',cat:'soft',ic:'🔀'},
+  {word:'else',ph:'/els/',mn:'否则',ds:'条件不满足时执行',cat:'soft',ic:'↩️'},
+  {word:'put',ph:'/pʊt/',mn:'放置',ds:'把东西放到指定位置',cat:'soft',ic:'📦'},
+  {word:'left',ph:'/left/',mn:'向左',ds:'让角色向左移动',cat:'soft',ic:'◀️'},
+  {word:'right',ph:'/raɪt/',mn:'向右',ds:'让角色向右移动',cat:'soft',ic:'▶️'},
+  {word:'return',ph:'/rɪˈtɜːn/',mn:'返回',ds:'函数执行完毕返回值',cat:'soft',ic:'↩️',lang:'en-GB'},
+  {word:'play',ph:'/pleɪ/',mn:'播放',ds:'播放音乐或动画效果',cat:'hard',ic:'▶️'},
+  {word:'sound',ph:'/saʊnd/',mn:'声音',ds:'发出一段声音效果',cat:'hard',ic:'🔊'},
+  {word:'ring',ph:'/rɪŋ/',mn:'响铃',ds:'发出铃声提醒',cat:'hard',ic:'🔔'},
+  {word:'wrong',ph:'/rɒŋ/',mn:'错误提示',ds:'答案错误时的提示音',cat:'hard',ic:'❌'},
+  {word:'thunder',ph:'/ˈθʌndər/',mn:'雷声',ds:'播放雷声音效',cat:'hard',ic:'⚡'},
+  {word:'drop',ph:'/drɒp/',mn:'掉落',ds:'让物体从上方掉落',cat:'hard',ic:'⬇️'},
+  {word:'press',ph:'/pres/',mn:'按下',ds:'按下按钮触发操作',cat:'hard',ic:'👆'},
+  {word:'print',ph:'/prɪnt/',mn:'打印输出',ds:'在屏幕上显示文字',cat:'hard',ic:'🖨️'},
+  {word:'touch',ph:'/tʌtʃ/',mn:'触摸检测',ds:'检测手指触摸屏幕',cat:'hard',ic:'👆'},
+  {word:'record',ph:'/ˈrekəd/',mn:'录制',ds:'录制声音或数据',cat:'hard',ic:'🎤',lang:'en-GB'},
+  {word:'show',ph:'/ʃoʊ/',mn:'显示',ds:'让内容显示出来',cat:'hard',ic:'👁️'},
+  {word:'rotate',ph:'/roʊˈteɪt/',mn:'旋转',ds:'让物体旋转转动',cat:'hard',ic:'🔄'},
+  {word:'clear',ph:'/klɪr/',mn:'清除',ds:'清空屏幕所有内容',cat:'hard',ic:'🗑️'},
+  {word:'string',ph:'/strɪŋ/',mn:'字符串',ds:'一串文字或字符',cat:'hard',ic:'📝'},
+  {word:'key',ph:'/kiː/',mn:'按键',ds:'键盘上的一个键',cat:'hard',ic:'⌨️'},
+  {word:'sleep',ph:'/sliːp/',mn:'休眠等待',ds:'程序暂停等待一段时间',cat:'hard',ic:'🌙'},
+  {word:'digit',ph:'/ˈdɪdʒɪt/',mn:'数字',ds:'0 到 9 的单个数字',cat:'hard',ic:'🔢'},
+  {word:'password',ph:'/ˈpæswɜːrd/',mn:'密码',ds:'保护数据的秘密字符',cat:'hard',ic:'🔒'},
+  {word:'input',ph:'/ˈɪnpʊt/',mn:'输入',ds:'从外部读取数据（cin）',cat:'soft',ic:'⌨️'},
+  {word:'output',ph:'/ˈaʊtpʊt/',mn:'输出',ds:'向屏幕打印数据（cout）',cat:'soft',ic:'📤'},
+  {word:'turn',ph:'/tɜːn/',mn:'转动，旋转',ds:'让角色转向指定方向',cat:'soft',ic:'🔄'},
+  {word:'dig',ph:'/dɪg/',mn:'挖掘，寻找',ds:'在地里挖东西',cat:'soft',ic:'⛏️'},
+  {word:'get',ph:'/get/',mn:'获得，得到',ds:'拿到奖励或物品',cat:'soft',ic:'🪙'},
+  {word:'and',ph:'/ænd/',mn:'与；和',ds:'两个条件都要满足（&&）',cat:'l2',ic:'➕'},
+  {word:'or',ph:'/ɔːr/',mn:'或；或者',ds:'满足其中一个条件即可（||）',cat:'l2',ic:'🔸'},
+  {word:'super',ph:'/ˈsuːpər/',mn:'超级的；顶好的',ds:'比普通更强大的能力',cat:'l2',ic:'⭐'},
+  {word:'rare',ph:'/reər/',mn:'稀有的；珍贵的',ds:'不常见的珍贵物品',cat:'l2',ic:'💎'},
+  {word:'normal',ph:'/ˈnɔːml/',mn:'正常的；一般的',ds:'普通的、标准的状态',cat:'l2',ic:'📊'},
+  {word:'kick',ph:'/kɪk/',mn:'踢，踹',ds:'用脚踢开障碍物',cat:'l2',ic:'🏃'},
+  {word:'infrared',ph:'/ˌɪnfrəˈred/',mn:'红外线的',ds:'看不见的光线，用于遥控',cat:'l2',ic:'📡'},
+  {word:'result',ph:'/rɪˈzʌlt/',mn:'结果',ds:'程序运行后得到的答案',cat:'l2',ic:'✅'},
+  {word:'max',ph:'/mæks/',mn:'最大值',ds:'一组数中最大的那个',cat:'l2',ic:'📈'},
+  {word:'integer',ph:'/ˈɪntɪdʒər/',mn:'整数',ds:'int 变量存储整数',cat:'l2',ic:'🔢'},
+  {word:'answer',ph:'/ˈænsər/',mn:'回答，答案',ds:'解题得到的最终结果',cat:'l3',ic:'❓'},
+  {word:'lock',ph:'/lɑːk/',mn:'锁；锁上',ds:'智能门的上锁操作',cat:'l3',ic:'🔒'},
+  {word:'battery',ph:'/ˈbætəri/',mn:'电池；一组',ds:'给机器人提供能量的电池',cat:'l3',ic:'🔋'},
+  {word:'climb',ph:'/klaɪm/',mn:'攀登，爬',ds:'向上爬升的动作',cat:'l3',ic:'⛰️'},
+  {word:'price',ph:'/praɪs/',mn:'价格；物价',ds:'商品的售价标签',cat:'l3',ic:'🏷️'},
+  {word:'water',ph:'/ˈwɔːtər/',mn:'水；灌溉',ds:'给植物浇水',cat:'l3',ic:'💧'},
+  {word:'light',ph:'/laɪt/',mn:'光；照亮',ds:'打开灯照亮房间',cat:'l3',ic:'💡'},
+  {word:'add',ph:'/æd/',mn:'加；增加',ds:'将数值相加（+运算）',cat:'l3',ic:'➕'},
+  {word:'heat',ph:'/hiːt/',mn:'热；温度；加热',ds:'给食物或环境加热',cat:'l3',ic:'🔥'},
+  {word:'apply',ph:'/əˈplaɪ/',mn:'应用；使用',ds:'将方法应用到实际中',cat:'l3',ic:'✔️'},
+  {word:'feed',ph:'/fiːd/',mn:'饲料；施肥',ds:'给植物或动物提供养分',cat:'l3',ic:'🌱'},
+  {word:'sum',ph:'/sʌm/',mn:'总和；总结',ds:'用循环把所有数加在一起',cat:'l4',ic:'∑'},
+  {word:'pay',ph:'/peɪ/',mn:'支付，付费',ds:'用coins支付物品',cat:'l4',ic:'💰'},
+  {word:'carrot',ph:'/ˈkærət/',mn:'胡萝卜',ds:'地里的蔬菜，可以用get获取',cat:'l4',ic:'🥕'},
+  {word:'cabbage',ph:'/ˈkæbɪdʒ/',mn:'卷心菜',ds:'圆形的绿色蔬菜',cat:'l4',ic:'🥬'},
+  {word:'mushroom',ph:'/ˈmʌʃrʊm/',mn:'蘑菇',ds:'森林里的蘑菇，快速采集',cat:'l4',ic:'🍄'},
+  {word:'array',ph:'/əˈreɪ/',mn:'数组；阵列',ds:'存放多个数据的容器',cat:'l4',ic:'📦'},
+  {word:'count',ph:'/kaʊnt/',mn:'计数；数数',ds:'统计满足条件的个数',cat:'l4',ic:'🔢'},
+  {word:'monster',ph:'/ˈmɑːnstər/',mn:'怪物；巨大的',ds:'游戏里的敌人角色',cat:'l4',ic:'👾'},
+  {word:'on',ph:'/ɔn/',mn:'打开的；在...上',ds:'开灯 turn on 打开状态',cat:'l4',ic:'🟢'},
+  {word:'off',ph:'/ɒf/',mn:'关闭的；从...离开',ds:'关灯 turn off 关闭状态',cat:'l4',ic:'⚫'},
+  {word:'volume',ph:'/ˈvɒljuː/',mn:'音量；体积',ds:'调节音乐播放的音量大小',cat:'l4',ic:'🔊'},
+  {word:'online',ph:'/ˌɑːnˈlaɪn/',mn:'在线的；在线地',ds:'连接网络参加OJ竞赛',cat:'l5',ic:'📶'},
+  {word:'judge',ph:'/dʒʌdʒ/',mn:'法官；裁判；判断',ds:'OJ系统判断代码是否正确',cat:'l5',ic:'⚖️'},
+  {word:'include',ph:'/ɪnˈkluːd/',mn:'包含，包括',ds:'#include 引入头文件',cat:'l5',ic:'📄'},
+  {word:'using',ph:'/ˈjuːzɪŋ/',mn:'使用',ds:'using namespace std 标准库',cat:'l5',ic:'📦'},
+  {word:'namespace',ph:'/ˈneɪmspeɪs/',mn:'命名空间',ds:'std 命名空间包含cout等',cat:'l5',ic:'{ }'},
+  {word:'standard',ph:'/ˈstændərd/',mn:'标准；标准的',ds:'std 是 standard 的缩写',cat:'l5',ic:'🏆'},
+  {word:'main',ph:'/meɪn/',mn:'主要的；主体',ds:'main() 是程序的入口函数',cat:'l5',ic:'🚪'},
+  {word:'debug',ph:'/ˈdiːbʌg/',mn:'调试，排错',ds:'找到并修复程序中的Bug',cat:'l5',ic:'🐛'},
+  {word:'spring',ph:'/sprɪŋ/',mn:'春天；弹簧',ds:'万物复苏的季节',cat:'l5',ic:'🌸'},
+  {word:'summer',ph:'/ˈsʌmər/',mn:'夏天',ds:'炎热的夏季',cat:'l5',ic:'☀️'},
+  {word:'autumn',ph:'/ˈɔːtəm/',mn:'秋天',ds:'落叶的秋季',cat:'l5',ic:'🍂'},
+  {word:'winter',ph:'/ˈwɪntər/',mn:'冬天',ds:'寒冷的冬季',cat:'l5',ic:'❄️'},
+  {word:'rain',ph:'/reɪn/',mn:'雨；雨水；下雨',ds:'雨滴传感器检测雨水',cat:'l5',ic:'🌧️'},
+  {word:'mode',ph:'/moʊd/',mn:'模式；方式',ds:'智能小屋的不同工作模式',cat:'l5',ic:'⚙️'},
+  {word:'exit',ph:'/ˈeksɪt/',mn:'出口；退出',ds:'退出程序或函数',cat:'l5',ic:'🚪'},
+  {word:'weight',ph:'/weɪt/',mn:'重量',ds:'BMI计算需要体重数据',cat:'l6',ic:'⚖️'},
+  {word:'height',ph:'/haɪt/',mn:'高度',ds:'BMI计算需要身高数据',cat:'l6',ic:'📏'},
+  {word:'slim',ph:'/slɪm/',mn:'苗条的',ds:'BMI偏低时的体型判断',cat:'l6',ic:'👤'},
+  {word:'good',ph:'/gʊd/',mn:'好的；健康的',ds:'BMI正常时的健康状态',cat:'l6',ic:'😊'},
+  {word:'chubby',ph:'/ˈtʃʌbi/',mn:'胖乎乎的',ds:'BMI偏高时的体型判断',cat:'l6',ic:'😄'},
+  {word:'while',ph:'/waɪl/',mn:'与...同时；一段时间',ds:'while循环：条件满足时一直执行',cat:'l6',ic:'🔁'},
+  {word:'cooker',ph:'/ˈkʊkər/',mn:'炊具；厨具',ds:'智能家居中的烹饪设备',cat:'l6',ic:'🍳'},
+  {word:'egg',ph:'/eg/',mn:'鸡蛋，卵',ds:'用while循环煮鸡蛋计时',cat:'l6',ic:'🥚'},
+  {word:'watermelon',ph:'/ˈwɔːtərmelən/',mn:'西瓜',ds:'夏天最爱的水果',cat:'l6',ic:'🍉'},
+  {word:'average',ph:'/ˈævərɪdʒ/',mn:'平均数；平均的',ds:'总和÷个数 = 平均数',cat:'l6',ic:'📈'},
+  {word:'maximum',ph:'/ˈmæksɪməm/',mn:'最大值',ds:'max()函数返回最大值',cat:'l6',ic:'⬆️'},
+  {word:'minimum',ph:'/ˈmɪnɪməm/',mn:'最小值',ds:'min()函数返回最小值',cat:'l6',ic:'⬇️'},
+  {word:'swap',ph:'/swɑːp/',mn:'交换',ds:'交换两个变量的值',cat:'l6',ic:'↔️'},
+  {word:'power',ph:'/ˈpaʊər/',mn:'能量；权力',ds:'pow()函数计算幂次方',cat:'l6',ic:'⚡'},
+  {word:'score',ph:'/skɔːr/',mn:'得分，成绩，比分',ds:'比赛或OJ的得分',cat:'l6',ic:'🏆'},
+  {word:'perfect',ph:'/ˈpɜːrfɪkt/',mn:'完美的',ds:'代码通过所有测试用例！',cat:'l6',ic:'🥇'},
+  {word:'long',ph:'/lɔːŋ/',mn:'长的；长期的',ds:'long long 存储超大整数',cat:'l6',ic:'↔️'},
+];
+
+var cur=null, digitTimer=null, maleVoice=null, femaleVoice=null, isMale=true;
+
+function arrFind(arr, fn){ for(var i=0;i<arr.length;i++){if(fn(arr[i]))return arr[i];} return null; }
+function qsaEach(sel, fn){ var nl=document.querySelectorAll(sel); for(var i=0;i<nl.length;i++){fn(nl[i]);} }
+
+function loadVoices(){
+  try{
+    var vs=window.speechSynthesis.getVoices();
+    var en=[];
+    for(var i=0;i<vs.length;i++){if(vs[i].lang==='en-US')en.push(vs[i]);}
+    maleVoice=arrFind(en,function(v){return /David/i.test(v.name);})||arrFind(en,function(v){return /Guy/i.test(v.name);})||arrFind(en,function(v){return /Mark/i.test(v.name);})||en[0]||null;
+    femaleVoice=arrFind(en,function(v){return /Zira/i.test(v.name);})||arrFind(en,function(v){return /Jenny/i.test(v.name);})||arrFind(en,function(v){return /Aria/i.test(v.name);})||en[1]||en[0]||null;
+  }catch(e){}
+}
+try{if(window.speechSynthesis&&window.speechSynthesis.onvoiceschanged!==undefined){window.speechSynthesis.onvoiceschanged=loadVoices;}}catch(e){}
+try{loadVoices();}catch(e){}
+
+function updateVoiceBtn(){
+  var icon=document.getElementById('voice-icon');
+  var label=document.getElementById('voice-label');
+  var btn=document.getElementById('voice-btn');
+  if(isMale){
+    icon.textContent='👨'; label.textContent='男声';
+    btn.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:20px;border:1px solid #90cdf4;background:#ebf8ff;font-size:13px;font-family:inherit;cursor:pointer;color:#185FA5;margin-top:12px;';
+  } else {
+    icon.textContent='👩'; label.textContent='女声';
+    btn.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:20px;border:1px solid #fbb6ce;background:#fff5f7;font-size:13px;font-family:inherit;cursor:pointer;color:#97266d;margin-top:12px;';
+  }
+}
+function toggleGender(){isMale=!isMale;updateVoiceBtn();sayCurrent();}
+
+var _audio=null;
+function playWord(rate){
+  if(!cur)return;
+  try{
+    if(_audio){_audio.pause();_audio.src='';}
+    var type=(cur.lang==='en-GB')?2:1;
+    _audio=new Audio('https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(cur.word)+'&type='+type);
+    _audio.playbackRate=rate||1;
+    _audio.play().catch(function(){
+      try{
+        var u=new SpeechSynthesisUtterance(cur.word);
+        u.rate=rate<1?0.4:0.75;u.pitch=1.0;
+        var v=isMale?(maleVoice||femaleVoice):(femaleVoice||maleVoice);
+        if(v){u.lang=cur.lang||'en-US';u.voice=v;}
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }catch(e2){}
+    });
+  }catch(e){}
+}
+function sayCurrent(){playWord(1);}
+function saySlow(){playWord(0.5);}
+
+function anim(word, cat){
+  var s=catStyle[cat];
+  var P=s.P, L=s.L, B=s.B;
+
+  function em(emoji, sz, extra){
+    sz=sz||40; extra=extra||'';
+    return '<span style="font-size:'+sz+'px;line-height:1;display:inline-block;'+extra+'">'+emoji+'</span>';
+  }
+  function box(bg, col, txt, sz){
+    sz=sz||13;
+    return '<div style="background:'+bg+';color:'+col+';padding:5px 14px;border-radius:6px;font-size:'+sz+'px;font-weight:700;font-family:Consolas,monospace;">'+txt+'</div>';
+  }
+  function codeBlock(lines){
+    return '<div style="background:#1a202c;border-radius:10px;padding:10px 14px;font-family:Consolas,monospace;font-size:12px;text-align:left;">'+lines+'</div>';
+  }
+
+  var scenes={
+    forward:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;"><div style="width:85%;height:3px;background:'+L+';border-radius:2px;position:absolute;"></div>'+em('🤖',36,'animation:goRight 2.2s ease-in-out infinite;position:relative;z-index:2;')+'</div>',
+    jump:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px;position:relative;overflow:hidden;"><div style="position:absolute;bottom:20px;width:60px;height:3px;background:'+L+';border-radius:2px;"></div>'+em('😊',42,'animation:bounce 1.4s ease-in-out infinite;position:relative;z-index:2;')+'</div>',
+    back:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;"><div style="width:85%;height:3px;background:'+L+';border-radius:2px;position:absolute;"></div>'+em('🤖',36,'animation:goLeft 2.2s ease-in-out infinite;position:relative;z-index:2;transform:scaleX(-1);')+'</div>',
+    catch:'<div style="width:100%;height:100%;background:'+B+';position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;top:8px;animation:fall 2s ease-in infinite;">'+em('🔴',24)+'</div><div style="position:absolute;bottom:22px;animation:catchUp 2s ease-in infinite;">'+em('🧤',32)+'</div></div>',
+    'if':'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;">'+box(P,'white','if (条件)',13)+'<div style="width:2px;height:10px;background:'+L+';"></div><div style="display:flex;gap:28px;"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:10px;color:'+P+';font-weight:700;">TRUE ✓</div><div style="width:2px;height:12px;background:'+P+';"></div>'+box(P,'white','执行',12)+'</div><div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="font-size:10px;color:#a0aec0;font-weight:700;">FALSE ✗</div><div style="width:2px;height:12px;background:'+L+';"></div>'+box(L,P,'跳过',12)+'</div></div></div>',
+    'else':'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="display:flex;gap:8px;align-items:center;">'+box(L,P,'if',14)+'<span style="font-size:12px;color:#718096;">失败→</span>'+box(P,'white','else',14)+'</div><div style="width:2px;height:12px;background:'+P+';"></div>'+box(P,'white','执行另一段代码',12)+'</div>',
+    put:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;gap:14px;position:relative;overflow:hidden;"><div style="width:44px;height:44px;background:'+L+';border-radius:8px;border:2px dashed '+P+';display:flex;align-items:center;justify-content:center;font-size:11px;color:'+P+';font-weight:700;">目标</div>'+em('📦',32,'animation:moveBlock 2.4s ease-in-out infinite;')+'</div>',
+    left:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;"><div style="width:85%;height:3px;background:'+L+';border-radius:2px;position:absolute;"></div><span style="position:absolute;left:16%;font-size:22px;animation:fadeUp 1.4s ease infinite;">⬅️</span><span style="position:absolute;left:30%;font-size:22px;animation:fadeUp 1.4s ease infinite;animation-delay:0.35s;">⬅️</span>'+em('🤖',36,'animation:goLeft 2.2s ease-in-out infinite;position:relative;z-index:2;')+'</div>',
+    right:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;"><div style="width:85%;height:3px;background:'+L+';border-radius:2px;position:absolute;"></div>'+em('🤖',36,'animation:goRight 2.2s ease-in-out infinite;position:relative;z-index:2;')+'<span style="position:absolute;right:30%;font-size:22px;animation:fadeUp 1.4s ease infinite;animation-delay:0.35s;">➡️</span><span style="position:absolute;right:16%;font-size:22px;animation:fadeUp 1.4s ease infinite;">➡️</span></div>',
+    return:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+box(L,P,'add(a, b)',12)+'<div style="display:flex;align-items:center;gap:5px;"><div style="width:28px;height:2px;background:'+P+';"></div>'+em('↩️',22,'animation:blink 1.5s ease infinite;')+'<div style="width:28px;height:2px;background:'+P+';"></div></div><div style="background:'+P+';border-radius:6px;padding:5px 18px;color:white;font-size:16px;font-family:Consolas,monospace;font-weight:700;animation:fadeUp 2s ease infinite;">42</div></div>',
+    play:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;gap:16px;">'+em('▶️',52)+'<div style="display:flex;flex-direction:column;gap:8px;"><span style="font-size:18px;animation:fadeUp 2s ease infinite;">🎵</span><span style="font-size:18px;animation:fadeUp 2s ease infinite;animation-delay:0.55s;">🎶</span><span style="font-size:18px;animation:fadeUp 2s ease infinite;animation-delay:1.1s;">🎵</span></div></div>',
+    sound:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">'+em('🔊',38,'position:relative;z-index:2;')+'<div style="position:absolute;width:48px;height:48px;border:3px solid '+P+';border-radius:50%;animation:expand 2s ease-out infinite;"></div><div style="position:absolute;width:48px;height:48px;border:3px solid '+P+';border-radius:50%;animation:expand 2s ease-out infinite;animation-delay:0.65s;"></div></div>',
+    ring:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="animation:swing 0.55s ease-in-out infinite;transform-origin:top center;">'+em('🔔',52)+'</div><div style="display:flex;gap:14px;"><span style="font-size:16px;animation:fadeUp 1s ease infinite;">♪</span><span style="font-size:16px;animation:fadeUp 1s ease infinite;animation-delay:0.4s;">♬</span></div></div>',
+    wrong:'<div style="width:100%;height:100%;background:#fff5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;"><div style="animation:shake 1s ease-in-out infinite;">'+em('❌',60)+'</div>'+box('#fed7d7','#822727','答案错误！',13)+'</div>',
+    thunder:'<div style="width:100%;height:100%;background:#1a202c;display:flex;align-items:center;justify-content:center;">'+em('⚡',72,'animation:flash 2.8s ease-in-out infinite;')+'</div>',
+    drop:'<div style="width:100%;height:100%;background:'+B+';position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;left:50%;transform:translateX(-50%);width:2px;height:65%;background:'+L+';top:0;opacity:0.5;"></div><div style="position:absolute;top:8px;animation:fall 2.2s ease-in infinite;">'+em('🔴',28)+'</div><div style="position:absolute;bottom:18px;width:56px;height:5px;background:'+P+';border-radius:3px;"></div></div>',
+    press:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">'+em('👆',34,'animation:pressBtn 1.3s ease-in-out infinite;')+'<div style="background:'+P+';color:white;padding:10px 30px;border-radius:8px;font-size:15px;font-weight:700;animation:pressBtn 1.3s ease-in-out infinite;animation-delay:0.1s;border-bottom:4px solid '+L+';">按钮</div></div>',
+    print:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;">'+em('🖨️',44)+'<div style="background:white;border:2px solid '+L+';border-radius:0 0 6px 6px;width:72px;padding:8px;animation:paperSlide 2.8s ease-in-out infinite;display:flex;flex-direction:column;gap:5px;"><div style="height:4px;background:'+L+';border-radius:2px;width:90%;"></div><div style="height:4px;background:'+L+';border-radius:2px;width:70%;"></div><div style="height:4px;background:'+L+';border-radius:2px;width:80%;"></div></div></div>',
+    touch:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">'+em('👆',38,'position:relative;z-index:2;')+'<div style="position:absolute;width:44px;height:44px;border:3px solid '+P+';border-radius:50%;animation:ripple 2s ease-out infinite;"></div><div style="position:absolute;width:44px;height:44px;border:3px solid '+P+';border-radius:50%;animation:ripple 2s ease-out infinite;animation-delay:0.6s;"></div></div>',
+    record:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;background:#e53e3e;border-radius:50%;animation:blink 0.9s ease infinite;"></div><span style="font-size:12px;color:'+P+';font-weight:700;">REC</span></div>'+em('🎤',44)+'</div>',
+    show:'<div style="width:100%;height:100%;background:#1a202c;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;"><div style="color:white;font-size:14px;font-weight:700;font-family:Consolas,monospace;z-index:1;text-align:center;">Hello World!</div><div style="position:absolute;left:0;top:0;bottom:0;width:51%;background:'+P+';animation:curtL 2s ease-in-out infinite alternate;z-index:2;"></div><div style="position:absolute;right:0;top:0;bottom:0;width:51%;background:'+P+';animation:curtR 2s ease-in-out infinite alternate;z-index:2;"></div></div>',
+    rotate:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;">'+em('⚙️',68,'animation:spin 2.5s linear infinite;')+'</div>',
+    clear:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="width:120px;display:flex;flex-direction:column;gap:5px;"><div style="height:4px;background:'+P+';border-radius:2px;animation:blink 2s ease infinite;"></div><div style="height:4px;background:'+P+';border-radius:2px;animation:blink 2s ease infinite;animation-delay:0.3s;"></div><div style="height:4px;background:'+P+';border-radius:2px;animation:blink 2s ease infinite;animation-delay:0.6s;"></div></div>'+em('🗑️',30,'animation:goRight 2s ease-in-out infinite;')+'</div>',
+    string:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="display:flex;align-items:center;gap:2px;"><span style="color:'+P+';font-size:22px;font-weight:700;">"</span>'+['H','e','l','l','o'].map(function(ch,i){return '<div style="width:26px;height:26px;background:'+(i%2===0?P:L)+';border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:'+(i%2===0?'white':P)+';animation:fadeUp 2s ease infinite;animation-delay:'+(i*0.18)+'s;">'+ch+'</div>';}).join('')+'<span style="color:'+P+';font-size:22px;font-weight:700;">"</span></div><div style="font-size:11px;color:'+P+';font-family:Consolas,monospace;">字符串 = 一串字符</div></div>',
+    key:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">'+em('⌨️',42)+'<div style="display:flex;gap:6px;">'+['W','A','S','D'].map(function(k,i){return '<div style="width:32px;height:32px;background:'+P+';border-radius:4px;display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700;animation:pressBtn 1.8s ease-in-out infinite;animation-delay:'+(i*0.3)+'s;border-bottom:3px solid '+L+';">'+k+'</div>';}).join('')+'</div></div>',
+    sleep:'<div style="width:100%;height:100%;background:#1a202c;display:flex;align-items:center;justify-content:center;gap:18px;">'+em('🌙',42)+'<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;"><span style="font-size:28px;font-weight:700;color:#e2e8f0;animation:fadeUp 3s ease infinite;">z</span><span style="font-size:22px;font-weight:700;color:#90cdf4;animation:fadeUp 3s ease infinite;animation-delay:0.7s;">z</span><span style="font-size:16px;font-weight:700;color:#63b3ed;animation:fadeUp 3s ease infinite;animation-delay:1.4s;">z</span></div></div>',
+    digit:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div id="digit-num" style="font-size:60px;font-weight:700;color:'+P+';font-family:Consolas,monospace;min-width:60px;text-align:center;line-height:1;">0</div><div style="font-size:12px;color:'+P+';">0 到 9 的数字</div></div>',
+    password:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">'+em('🔒',40)+'<div style="background:white;border:2px solid '+L+';border-radius:10px;padding:8px 14px;display:flex;gap:8px;align-items:center;">'+[0,1,2,3,4,5].map(function(i){return '<div style="width:12px;height:12px;background:'+P+';border-radius:50%;animation:popIn 0.3s ease forwards;animation-delay:'+(i*0.35)+'s;opacity:0;"></div>';}).join('')+'</div><div style="font-size:12px;color:'+P+';letter-spacing:7px;font-weight:700;">* * * * * *</div></div>',
+    input:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+box(L,P,'cin >>',13)+'<div style="display:flex;align-items:center;gap:8px;"><div style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:12px;color:'+P+';font-family:Consolas,monospace;animation:slideIn 2s ease infinite;">a</span><span style="font-size:12px;color:'+P+';font-family:Consolas,monospace;animation:slideIn 2s ease infinite;animation-delay:0.5s;">b</span><span style="font-size:12px;color:'+P+';font-family:Consolas,monospace;animation:slideIn 2s ease infinite;animation-delay:1s;">c</span></div><span style="font-size:20px;color:'+P+';">→</span>'+em('🖥️',36)+'</div></div>',
+    output:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+box(L,P,'cout <<',13)+'<div style="display:flex;align-items:center;gap:8px;">'+em('🖥️',36)+'<span style="font-size:20px;color:'+P+';">→</span><div style="display:flex;flex-direction:column;gap:4px;"><span style="font-size:11px;color:'+P+';font-family:Consolas,monospace;animation:fadeUp 2s ease infinite;">Hello</span><span style="font-size:11px;color:'+P+';font-family:Consolas,monospace;animation:fadeUp 2s ease infinite;animation-delay:0.5s;">42</span><span style="font-size:11px;color:'+P+';font-family:Consolas,monospace;animation:fadeUp 2s ease infinite;animation-delay:1s;">OK</span></div></div></div>',
+    turn:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;">'+em('🔄',68,'animation:spin 3s linear infinite;')+'</div>',
+    dig:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;"><div style="width:70%;height:28px;background:'+L+';border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:'+P+';font-weight:600;">🌱 土地</div><div style="width:70%;height:36px;background:#8B6914;border-radius:0 0 8px 8px;display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;background:#FFD700;border-radius:50%;animation:blink 0.8s ease infinite;"></div></div><div style="margin-top:8px;">'+em('⛏️',30,'animation:pressBtn 0.8s ease-in-out infinite;')+'</div></div>',
+    get:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🪙',46,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:13px;color:'+P+';font-weight:700;animation:fadeUp 1.5s ease infinite;">+1 获得！</div></div>',
+    and:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;gap:8px;align-items:center;">'+box(P,'white','A',16)+'<div style="font-size:20px;color:'+P+';font-weight:700;">&&</div>'+box(P,'white','B',16)+'</div><div style="width:2px;height:12px;background:'+P+';"></div>'+box(P,'white','两个都满足 ✓',12)+'</div>',
+    or:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;gap:8px;align-items:center;">'+box(L,P,'A',16)+'<div style="font-size:20px;color:'+P+';font-weight:700;">||</div>'+box(L,P,'B',16)+'</div><div style="width:2px;height:12px;background:'+P+';"></div>'+box(P,'white','任一满足即可 ✓',12)+'</div>',
+    super:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><span style="font-size:28px;animation:pulse 1.5s ease infinite;">⭐</span><span style="font-size:36px;animation:pulse 1.5s ease infinite;animation-delay:0.25s;">⭐</span><span style="font-size:44px;animation:pulse 1.5s ease infinite;animation-delay:0.5s;">⭐</span><div style="font-size:13px;color:'+P+';font-weight:700;">SUPER！</div></div>',
+    rare:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('💎',50,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:11px;color:'+P+';font-weight:600;background:'+L+';padding:4px 14px;border-radius:20px;">极为稀有</div></div>',
+    normal:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;align-items:flex-end;gap:3px;">'+[20,35,52,62,52,35,20].map(function(h,i){return '<div style="width:14px;height:'+h+'px;background:'+(i===3?P:L)+';border-radius:3px 3px 0 0;"></div>';}).join('')+'</div><div style="font-size:12px;color:'+P+';font-weight:600;">正态分布</div></div>',
+    kick:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;gap:12px;">'+em('🏃',48,'animation:pulse 1s ease-in-out infinite;')+em('💥',28,'animation:goRight 1.5s ease-in infinite;')+'</div>',
+    infrared:'<div style="width:100%;height:100%;background:#1a202c;display:flex;align-items:center;justify-content:center;gap:0;position:relative;overflow:hidden;">'+em('📡',38,'position:relative;z-index:2;')+'<div style="position:absolute;width:44px;height:44px;border:2px solid #FC8181;border-radius:50%;animation:expand 2s ease-out infinite;"></div><div style="position:absolute;right:20px;top:50%;width:55%;height:2px;background:linear-gradient(to right, #FC8181, transparent);transform:translateY(-50%);animation:blink 1s ease infinite;"></div></div>',
+    result:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('✅',44)+'<div style="font-family:Consolas,monospace;font-size:18px;color:'+P+';font-weight:700;animation:fadeUp 2s ease infinite;">result = 42</div></div>',
+    max:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;align-items:flex-end;gap:6px;">'+[30,50,72,45,38].map(function(h,i){return '<div style="width:18px;height:'+h+'px;background:'+(i===2?P:L)+';border-radius:3px 3px 0 0;position:relative;">'+(i===2?'<div style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:'+P+';font-weight:700;white-space:nowrap;">MAX</div>':'')+'</div>';}).join('')+'</div><div style="font-size:11px;color:'+P+';">最大值</div></div>',
+    integer:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="font-size:46px;font-weight:700;color:'+P+';font-family:Consolas,monospace;animation:float 2s ease-in-out infinite;">42</div><div style="display:flex;gap:6px;align-items:center;">'+box(L,P,'int',12)+'<span style="font-size:14px;color:#718096;">=</span>'+box(P,'white','整数',12)+'</div></div>',
+    answer:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+box(L,P,'❓ 问题',13)+'<div style="width:2px;height:14px;background:'+P+';animation:blink 1s ease infinite;"></div>'+box(P,'white','✓ 答案',13)+'</div>',
+    lock:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('🔒',50,'animation:pulse 2s ease-in-out infinite;')+'<div style="display:flex;gap:6px;">'+[0,1,2,3].map(function(i){return '<div style="width:10px;height:10px;background:'+P+';border-radius:50%;animation:popIn 0.3s ease forwards;animation-delay:'+(i*0.2)+'s;opacity:0;"></div>';}).join('')+'</div></div>',
+    battery:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="width:50px;height:80px;border:3px solid '+P+';border-radius:8px;position:relative;display:flex;align-items:flex-end;overflow:hidden;"><div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:14px;height:8px;background:'+P+';border-radius:2px 2px 0 0;"></div><div style="width:100%;height:65%;background:'+P+';animation:barGrow 2s ease-in-out infinite alternate;transform-origin:bottom;"></div></div><div style="font-size:11px;color:'+P+';font-weight:600;">充电中...</div></div>',
+    climb:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;"><div style="position:absolute;left:48%;width:4px;height:90%;background:'+L+';top:0;border-radius:2px;"></div>'+[0,25,50,75].map(function(y){return '<div style="position:absolute;left:35%;width:28px;height:3px;background:'+P+';top:'+y+'%;border-radius:2px;"></div>';}).join('')+'<div style="position:absolute;animation:bounce 2s ease-in-out infinite;left:44%;">'+em('🧗',32)+'</div></div>',
+    price:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🏷️',44,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:22px;font-weight:700;color:'+P+';font-family:Consolas,monospace;">¥ 25</div></div>',
+    water:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">'+em('💧',42,'animation:float 2s ease-in-out infinite;')+'<div style="display:flex;gap:10px;">'+[0,0.3,0.6].map(function(d){return '<div style="width:4px;height:18px;background:#3182CE;border-radius:2px;animation:fall 1.5s ease-in infinite;animation-delay:'+d+'s;opacity:0.7;"></div>';}).join('')+'</div></div>',
+    light:'<div style="width:100%;height:100%;background:#1a202c;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">'+em('💡',48,'animation:pulse 1.5s ease-in-out infinite;position:relative;z-index:2;')+'<div style="position:absolute;width:80px;height:80px;background:rgba(246,224,94,0.15);border-radius:50%;animation:expand 2s ease-out infinite;"></div><div style="position:absolute;width:80px;height:80px;background:rgba(246,224,94,0.1);border-radius:50%;animation:expand 2s ease-out infinite;animation-delay:0.7s;"></div></div>',
+    add:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:28px;font-weight:700;color:'+P+';font-family:Consolas,monospace;">3</span><span style="font-size:28px;font-weight:700;color:'+P+';">+</span><span style="font-size:28px;font-weight:700;color:'+P+';font-family:Consolas,monospace;">5</span></div><div style="width:60px;height:2px;background:'+P+';"></div><div style="font-size:28px;font-weight:700;color:'+P+';font-family:Consolas,monospace;animation:popIn 1s ease-in-out infinite;">= 8</div></div>',
+    heat:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🔥',50,'animation:pulse 1s ease-in-out infinite;')+'<div style="display:flex;gap:8px;">'+[0,0.3,0.6].map(function(d){return '<span style="font-size:20px;animation:fadeUp 1.5s ease infinite;animation-delay:'+d+'s;">🔥</span>';}).join('')+'</div></div>',
+    apply:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('✔️',50,'animation:popIn 0.8s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">方法已应用 ✓</div></div>',
+    feed:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🌱',48,'animation:float 2s ease-in-out infinite;')+'<div style="display:flex;gap:5px;">'+[0,0.4,0.8].map(function(d){return '<div style="width:6px;height:6px;background:#68D391;border-radius:50%;animation:fall 1.5s ease-in infinite;animation-delay:'+d+'s;"></div>';}).join('')+'</div></div>',
+    sum:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><div style="font-family:Consolas,monospace;color:'+P+';font-size:12px;">1+2+3+...+10</div><div style="width:80%;height:2px;background:'+P+';"></div><div style="font-size:30px;font-weight:700;color:'+P+';font-family:Consolas,monospace;animation:popIn 1.5s ease-in-out infinite;">= 55</div></div>',
+    pay:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('💰',44,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:16px;font-weight:700;color:'+P+';">付款成功 ✓</div></div>',
+    carrot:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🥕',64,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">胡萝卜</div></div>',
+    cabbage:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🥬',64,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">卷心菜</div></div>',
+    mushroom:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🍄',64,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">蘑菇</div></div>',
+    array:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="display:flex;gap:4px;">'+[3,7,1,9,5].map(function(v,i){return '<div style="width:32px;height:32px;background:'+(i===3?P:L)+';border:2px solid '+P+';border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:'+(i===3?'white':P)+';">'+v+'</div>';}).join('')+'</div><div style="display:flex;gap:4px;">'+[0,1,2,3,4].map(function(i){return '<div style="width:32px;text-align:center;font-size:10px;color:#a0aec0;">['+i+']</div>';}).join('')+'</div></div>',
+    count:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div id="cnt-num" style="font-size:56px;font-weight:700;color:'+P+';font-family:Consolas,monospace;">0</div><div style="font-size:12px;color:'+P+';">count 计数器</div></div>',
+    monster:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('👾',64,'animation:pulse 1.5s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">怪物来了！</div></div>',
+    on:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="width:72px;height:36px;background:'+P+';border-radius:18px;display:flex;align-items:center;padding:4px;"><div style="width:28px;height:28px;background:white;border-radius:50%;margin-left:auto;animation:pulse 1.5s ease-in-out infinite;"></div></div><div style="font-size:13px;font-weight:700;color:'+P+';">ON — 打开</div></div>',
+    off:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="width:72px;height:36px;background:'+L+';border-radius:18px;display:flex;align-items:center;padding:4px;"><div style="width:28px;height:28px;background:white;border-radius:50%;border:2px solid '+P+';"></div></div><div style="font-size:13px;font-weight:700;color:'+P+';">OFF — 关闭</div></div>',
+    volume:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;gap:4px;">'+em('🔊',30)+'<div style="display:flex;align-items:flex-end;gap:3px;">'+[10,18,28,38,28,18,10].map(function(h,i){return '<div style="width:7px;height:'+h+'px;background:'+P+';border-radius:3px 3px 0 0;animation:pressBtn '+(0.3+i*0.08)+'s ease-in-out infinite;"></div>';}).join('')+'</div></div>',
+    online:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;"><div style="width:44px;height:44px;border:3px solid '+P+';border-radius:50%;border-bottom-color:transparent;animation:spin 1s linear infinite;"></div><div style="font-size:13px;font-weight:700;color:'+P+';">已连接 Online</div></div>',
+    judge:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('⚖️',44,'animation:pressBtn 1.5s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;background:'+L+';padding:4px 14px;border-radius:20px;">Accepted ✓</div></div>',
+    include:'<div style="width:100%;height:100%;background:#1a202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><div style="font-family:Consolas,monospace;color:#68D391;font-size:13px;">#include</div><div style="font-family:Consolas,monospace;color:#FC8181;font-size:13px;animation:fadeUp 2s ease infinite;">&lt;iostream&gt;</div></div>',
+    using:'<div style="width:100%;height:100%;background:#1a202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><div style="font-family:Consolas,monospace;color:#68D391;font-size:13px;">using namespace</div><div style="font-family:Consolas,monospace;color:#FC8181;font-size:13px;animation:fadeUp 2s ease infinite;">std;</div></div>',
+    namespace:'<div style="width:100%;height:100%;background:#1a202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><div style="font-family:Consolas,monospace;color:#90CDF4;font-size:13px;">std::</div><div style="display:flex;gap:6px;margin-top:4px;"><div style="background:#2D3748;color:#68D391;padding:3px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;">cout</div><div style="background:#2D3748;color:#68D391;padding:3px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;">cin</div><div style="background:#2D3748;color:#68D391;padding:3px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;">endl</div></div></div>',
+    standard:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('🏆',46,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:13px;color:'+P+';font-weight:700;">std = standard</div></div>',
+    main:'<div style="width:100%;height:100%;background:#1a202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><div style="font-family:Consolas,monospace;color:#68D391;font-size:13px;">int main() {</div><div style="font-family:Consolas,monospace;color:#e2e8f0;font-size:12px;padding-left:16px;animation:blink 2s ease infinite;">// 程序从这里开始</div><div style="font-family:Consolas,monospace;color:#68D391;font-size:13px;">}</div></div>',
+    debug:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="animation:shake 2s ease-in-out infinite;">'+em('🐛',46)+'</div><div style="font-size:12px;color:'+P+';font-weight:600;">找到 Bug 并修复！</div></div>',
+    spring:'<div style="width:100%;height:100%;background:#F0FFF4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🌸',50,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:13px;color:#276749;font-weight:600;">Spring · 春天</div></div>',
+    summer:'<div style="width:100%;height:100%;background:#FFFFF0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('☀️',50,'animation:spin 6s linear infinite;')+'<div style="font-size:13px;color:#744210;font-weight:600;">Summer · 夏天</div></div>',
+    autumn:'<div style="width:100%;height:100%;background:#FFFAF0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🍂',50,'animation:swing 2s ease-in-out infinite;')+'<div style="font-size:13px;color:#7B341E;font-weight:600;">Autumn · 秋天</div></div>',
+    winter:'<div style="width:100%;height:100%;background:#EBF8FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('❄️',50,'animation:spin 4s linear infinite;')+'<div style="font-size:13px;color:#1a365d;font-weight:600;">Winter · 冬天</div></div>',
+    rain:'<div style="width:100%;height:100%;background:#EBF8FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;">'+em('🌧️',44,'animation:float 2s ease-in-out infinite;')+'<div style="display:flex;gap:8px;">'+[0,0.2,0.4,0.6,0.8].map(function(d){return '<div style="width:3px;height:14px;background:#63B3ED;border-radius:2px;animation:rain 1.2s ease-in infinite;animation-delay:'+d+'s;"></div>';}).join('')+'</div></div>',
+    mode:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;gap:8px;">'+['🌙','☀️','🏠'].map(function(e,i){return '<div style="width:36px;height:36px;background:'+(i===1?P:L)+';border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;animation:'+(i===1?'pulse 1.5s ease-in-out infinite':'none')+';">'+e+'</div>';}).join('')+'</div><div style="font-size:12px;color:'+P+';font-weight:600;">切换模式</div></div>',
+    exit:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('🚪',44,'animation:goRight 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">return 0; // 退出</div></div>',
+    weight:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">'+em('⚖️',44,'animation:float 2s ease-in-out infinite;')+'<div style="font-family:Consolas,monospace;font-size:18px;color:'+P+';font-weight:700;">55 kg</div></div>',
+    height:'<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;gap:12px;">'+em('📏',44,'animation:float 2s ease-in-out infinite;')+'<div style="font-family:Consolas,monospace;font-size:18px;color:'+P+';font-weight:700;">170 cm</div></div>',
+    slim:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🧍',52,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:13px;color:'+P+';font-weight:600;background:'+L+';padding:4px 14px;border-radius:20px;">BMI 偏低 · 苗条</div></div>',
+    good:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('😊',54,'animation:pulse 2s ease-in-out infinite;')+'<div style="font-size:13px;color:'+P+';font-weight:600;background:'+L+';padding:4px 14px;border-radius:20px;">BMI 正常 · 健康</div></div>',
+    chubby:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('😄',54,'animation:pulse 2s ease-in-out infinite;')+'<div style="font-size:13px;color:#C53030;font-weight:600;background:#FED7D7;padding:4px 14px;border-radius:20px;">BMI 偏高 · 注意</div></div>',
+    while:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+box(L,P,'while (条件)',13)+'<div style="display:flex;align-items:center;gap:6px;"><div style="width:2px;height:28px;background:'+P+';"></div>'+box(P,'white','循环执行',12)+em('🔁',20,'animation:spin 2s linear infinite;')+'</div></div>',
+    cooker:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🍳',60,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">炊具</div></div>',
+    egg:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🥚',64,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">while循环煮蛋</div></div>',
+    watermelon:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🍉',64,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:12px;color:'+P+';font-weight:600;">西瓜</div></div>',
+    average:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="font-size:13px;color:'+P+';">(3+5+7) ÷ 3</div><div style="width:80%;height:2px;background:'+P+';"></div><div style="font-size:24px;font-weight:700;color:'+P+';font-family:Consolas,monospace;animation:popIn 1.5s ease-in-out infinite;">= 5.0</div></div>',
+    maximum:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><span style="font-size:30px;">⬆️</span><div style="display:flex;align-items:flex-end;gap:6px;">'+[28,44,66,40,32].map(function(h,i){return '<div style="width:16px;height:'+h+'px;background:'+(i===2?P:L)+';border-radius:3px 3px 0 0;">'+(i===2?'<div style="font-size:9px;color:'+P+';text-align:center;margin-top:-16px;font-weight:700;">MAX</div>':'')+'</div>';}).join('')+'</div></div>',
+    minimum:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="display:flex;align-items:flex-end;gap:6px;">'+[48,36,20,40,55].map(function(h,i){return '<div style="width:16px;height:'+h+'px;background:'+(i===2?P:L)+';border-radius:3px 3px 0 0;">'+(i===2?'<div style="font-size:9px;color:'+P+';text-align:center;margin-top:-16px;font-weight:700;">MIN</div>':'')+'</div>';}).join('')+'</div><span style="font-size:30px;">⬇️</span></div>',
+    swap:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><div style="display:flex;gap:28px;align-items:center;"><div style="width:36px;height:36px;background:'+P+';border-radius:6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;animation:swap1 2s ease-in-out infinite;">A</div><div style="width:36px;height:36px;background:'+L+';border-radius:6px;display:flex;align-items:center;justify-content:center;color:'+P+';font-weight:700;animation:swap2 2s ease-in-out infinite;border:2px solid '+P+';">B</div></div><span style="font-size:24px;">↔️</span></div>',
+    power:'<div style="width:100%;height:100%;background:#1a202c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('⚡',50,'animation:pulse 1s ease-in-out infinite;')+'<div style="font-family:Consolas,monospace;color:#e2e8f0;font-size:14px;">pow(2, 8) = 256</div></div>',
+    score:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🏆',46,'animation:float 2s ease-in-out infinite;')+'<div style="font-size:24px;font-weight:700;color:'+P+';">100 分！</div></div>',
+    perfect:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🥇',46,'animation:pulse 1.5s ease-in-out infinite;')+'<div style="font-size:14px;font-weight:700;color:'+P+';">Accepted! 满分通过</div></div>',
+    long:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="font-family:Consolas,monospace;font-size:13px;color:'+P+';">long long n;</div><div style="font-family:Consolas,monospace;font-size:11px;color:#718096;animation:fadeUp 2s ease infinite;">9223372036854775807</div><div style="font-size:11px;color:'+P+';">超大整数</div></div>',
+  };
+  return scenes[word] || '<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;"><span style="font-size:48px;animation:float 2s ease-in-out infinite;">📖</span><span style="font-size:13px;font-family:Consolas,monospace;color:'+P+';font-weight:700;">'+word+'</span></div>';
+}
+
+var catOrder=['soft','hard','l2','l3','l4','l5','l6'];
+
+function buildTabs(){
+  var t=document.getElementById('tabs');
+  catOrder.forEach(function(cat){
+    var s=catStyle[cat];
+    var btn=document.createElement('button');
+    btn.className='tab'+(cat==='soft'?' active':'');
+    btn.setAttribute('data-cat',cat);
+    btn.innerHTML=s.em+' '+s.label;
+    btn.onclick=(function(c){return function(){showCat(c);};})(cat);
+    t.appendChild(btn);
+  });
+}
+
+function showCat(cat){
+  qsaEach('.tab',function(t){
+    if(t.getAttribute('data-cat')===cat){t.className='tab active';}else{t.className='tab';}
+  });
+  qsaEach('.section-block',function(s){s.style.display=s.getAttribute('data-cat')===cat?'block':'none';});
+}
+
+function buildSections(){
+  var container=document.getElementById('sections');
+  catOrder.forEach(function(cat){
+    var s=catStyle[cat];
+    var ws=words.filter(function(w){return w.cat===cat;});
+    var block=document.createElement('div');
+    block.className='section-block';
+    block.setAttribute('data-cat',cat);
+    block.style.display=cat==='soft'?'block':'none';
+    var header=document.createElement('div');
+    header.className='section-header';
+    header.innerHTML='<span style="font-size:20px;">'+s.em+'</span><h2 style="color:'+s.P+'">'+s.label+'</h2><span class="s-badge" style="background:'+s.B+';color:'+s.P+'">'+s.badge+'</span><span class="s-count">'+ws.length+' 词</span>';
+    block.appendChild(header);
+    var grid=document.createElement('div');
+    grid.className='cards-grid';
+    grid.id='grid-'+cat;
+    block.appendChild(grid);
+    container.appendChild(block);
+  });
+
+  words.forEach(function(w){
+    var s=catStyle[w.cat];
+    var g=document.getElementById('grid-'+w.cat);
+    if(!g)return;
+    var d=document.createElement('div');
+    d.className='word-card';
+    d.id='c-'+w.word;
+    d.style.borderColor=s.L;
+    var mn=w.mn.length>8?w.mn.substring(0,8)+'…':w.mn;
+    d.innerHTML='<span class="card-icon">'+w.ic+'</span><div class="card-word" style="color:'+s.P+'">'+w.word+'</div><div class="card-ph">'+w.ph+'</div><div class="card-mn">'+mn+'</div>';
+    d.onclick=(function(word){return function(){select(word);};})(w);
+    g.appendChild(d);
+  });
+}
+
+function select(w){
+  if(digitTimer){clearInterval(digitTimer);digitTimer=null;}
+  cur=w;
+  var s=catStyle[w.cat];
+  var panel=document.getElementById('panel');
+  panel.style.display='block';
+  var dcat=document.getElementById('d-cat');
+  dcat.textContent=s.label;
+  dcat.style.cssText='display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:8px;font-weight:600;background:'+s.B+';color:'+s.P+';';
+  var dw=document.getElementById('d-word');
+  dw.textContent=w.word; dw.style.color=s.P;
+  document.getElementById('d-phonetic').textContent=w.ph;
+  document.getElementById('d-meaning').textContent=w.mn;
+  document.getElementById('d-desc').textContent=w.ds;
+  document.getElementById('anim-box').innerHTML=anim(w.word,w.cat);
+  document.getElementById('anim-box').style.background=s.B;
+  qsaEach('.word-card',function(c){
+    c.classList.remove('active');
+    var wobj=arrFind(words,function(x){return 'c-'+x.word===c.id;});
+    if(wobj)c.style.borderColor=catStyle[wobj.cat].L;
+  });
+  var card=document.getElementById('c-'+w.word);
+  if(card){card.classList.add('active');card.style.borderColor=s.P;card.style.background=s.B;}
+  if(window.innerWidth<700){setTimeout(function(){panel.scrollIntoView({behavior:'smooth',block:'nearest'});},50);}
+  sayCurrent();
+  if(w.word==='digit'){
+    setTimeout(function(){
+      var n=0;
+      digitTimer=setInterval(function(){
+        var el=document.getElementById('digit-num');
+        if(el){n=(n+1)%10;el.textContent=String(n);}else{clearInterval(digitTimer);digitTimer=null;}
+      },900);
+    },50);
+  }
+  if(w.word==='count'){
+    setTimeout(function(){
+      var n=0;
+      digitTimer=setInterval(function(){
+        var el=document.getElementById('cnt-num');
+        if(el){n++;el.textContent=String(n);if(n>=20){n=0;el.textContent='0';}}else{clearInterval(digitTimer);digitTimer=null;}
+      },600);
+    },50);
+  }
+}
+
+if(/MicroMessenger/i.test(navigator.userAgent)){var t=document.getElementById('wechat-tip');if(t)t.style.display='block';}
+
+function doSearch(q){
+  var clear=document.getElementById('search-clear');
+  var sr=document.getElementById('search-results');
+  var tabs=document.getElementById('tabs');
+  var sections=document.getElementById('sections');
+  var panel=document.getElementById('panel');
+  q=q.trim();
+  if(!q){
+    clear.style.display='none';
+    sr.style.display='none';
+    tabs.style.display='flex';
+    sections.style.display='block';
+    return;
+  }
+  clear.style.display='block';
+  sr.style.display='block';
+  tabs.style.display='none';
+  sections.style.display='none';
+  panel.style.display='none';
+  var ql=q.toLowerCase();
+  var hits=words.filter(function(w){
+    return w.word.toLowerCase().indexOf(ql)>-1 || w.mn.indexOf(q)>-1 || w.ds.indexOf(q)>-1;
+  });
+  var grid=document.getElementById('search-grid');
+  grid.innerHTML='';
+  if(!hits.length){
+    grid.innerHTML='<div class="search-empty">没有找到「'+q+'」相关的单词 🔍</div>';
+    return;
+  }
+  hits.forEach(function(w){
+    var s=catStyle[w.cat];
+    var d=document.createElement('div');
+    d.className='word-card';
+    d.style.borderColor=s.L;
+    var mn=w.mn.length>8?w.mn.substring(0,8)+'…':w.mn;
+    d.innerHTML='<span class="card-icon">'+w.ic+'</span><div class="card-word" style="color:'+s.P+'">'+w.word+'</div><div class="card-ph">'+w.ph+'</div><div class="card-mn">'+mn+'</div>';
+    d.onclick=(function(word){return function(){select(word);};})(w);
+    grid.appendChild(d);
+  });
+}
+
+function clearSearch(){
+  document.getElementById('search-input').value='';
+  doSearch('');
+}
+try{buildTabs();}catch(e){document.getElementById('tabs').innerHTML='<span style="color:red;font-size:12px;">标签错误:'+e.message+'</span>';}
+try{buildSections();}catch(e){document.getElementById('sections').innerHTML='<div style="color:red;padding:16px;">内容错误:'+e.message+'</div>';}
+</script>
+</body>
+</html>
