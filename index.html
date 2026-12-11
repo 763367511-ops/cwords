@@ -104,7 +104,7 @@ body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',system-ui,sans-serif
   <div class="page-header">
     <p class="label">核桃编程 · 信奥科技特长生班 · L1–L6</p>
     <h1>趣味 C++ 全课时单词学习</h1>
-    <p class="sub">97 个单词 · 点击卡片收听发音，查看场景动画</p>
+    <p class="sub">101 个单词 · 点击卡片收听发音，查看场景动画</p>
     <button id="voice-btn" class="voice-btn" onclick="toggleGender()">
       <span id="voice-icon">👨</span>
       <span id="voice-label">男声</span>
@@ -159,24 +159,28 @@ var words=[
   {word:'left',ph:'/left/',mn:'向左',ds:'让角色向左移动',cat:'soft',ic:'◀️'},
   {word:'right',ph:'/raɪt/',mn:'向右',ds:'让角色向右移动',cat:'soft',ic:'▶️'},
   {word:'return',ph:'/rɪˈtɜːn/',mn:'返回',ds:'函数执行完毕返回值',cat:'soft',ic:'↩️',lang:'en-GB'},
-  {word:'play',ph:'/pleɪ/',mn:'播放',ds:'播放音乐或动画效果',cat:'hard',ic:'▶️'},
-  {word:'sound',ph:'/saʊnd/',mn:'声音',ds:'发出一段声音效果',cat:'hard',ic:'🔊'},
-  {word:'ring',ph:'/rɪŋ/',mn:'响铃',ds:'发出铃声提醒',cat:'hard',ic:'🔔'},
-  {word:'wrong',ph:'/rɒŋ/',mn:'错误提示',ds:'答案错误时的提示音',cat:'hard',ic:'❌'},
-  {word:'thunder',ph:'/ˈθʌndər/',mn:'雷声',ds:'播放雷声音效',cat:'hard',ic:'⚡'},
-  {word:'drop',ph:'/drɒp/',mn:'掉落',ds:'让物体从上方掉落',cat:'hard',ic:'⬇️'},
-  {word:'press',ph:'/pres/',mn:'按下',ds:'按下按钮触发操作',cat:'hard',ic:'👆'},
-  {word:'print',ph:'/prɪnt/',mn:'打印输出',ds:'在屏幕上显示文字',cat:'hard',ic:'🖨️'},
-  {word:'touch',ph:'/tʌtʃ/',mn:'触摸检测',ds:'检测手指触摸屏幕',cat:'hard',ic:'👆'},
-  {word:'record',ph:'/ˈrekəd/',mn:'录制',ds:'录制声音或数据',cat:'hard',ic:'🎤',lang:'en-GB'},
-  {word:'show',ph:'/ʃoʊ/',mn:'显示',ds:'让内容显示出来',cat:'hard',ic:'👁️'},
-  {word:'rotate',ph:'/roʊˈteɪt/',mn:'旋转',ds:'让物体旋转转动',cat:'hard',ic:'🔄'},
-  {word:'clear',ph:'/klɪr/',mn:'清除',ds:'清空屏幕所有内容',cat:'hard',ic:'🗑️'},
-  {word:'string',ph:'/strɪŋ/',mn:'字符串',ds:'一串文字或字符',cat:'hard',ic:'📝'},
-  {word:'key',ph:'/kiː/',mn:'按键',ds:'键盘上的一个键',cat:'hard',ic:'⌨️'},
-  {word:'sleep',ph:'/sliːp/',mn:'休眠等待',ds:'程序暂停等待一段时间',cat:'hard',ic:'🌙'},
-  {word:'digit',ph:'/ˈdɪdʒɪt/',mn:'数字',ds:'0 到 9 的单个数字',cat:'hard',ic:'🔢'},
-  {word:'password',ph:'/ˈpæswɜːrd/',mn:'密码',ds:'保护数据的秘密字符',cat:'hard',ic:'🔒'},
+  {word:'power',ph:'/ˈpaʊər/',mn:'电力',ds:'控制设备的电源与电量',cat:'hard',ic:'⚡'},
+  {word:'show',ph:'/ʃoʊ/',mn:'显示',ds:'在屏幕上显示内容',cat:'hard',ic:'👁️'},
+  {word:'key',ph:'/kiː/',mn:'按键',ds:'硬件上的一个按键',cat:'hard',ic:'⌨️'},
+  {word:'up',ph:'/ʌp/',mn:'上面',ds:'向上的方向',cat:'hard',ic:'⬆️'},
+  {word:'down',ph:'/daʊn/',mn:'向下',ds:'向下的方向',cat:'hard',ic:'⬇️'},
+  {word:'light',ph:'/laɪt/',mn:'点灯',ds:'点亮灯光',cat:'hard',ic:'💡'},
+  {word:'fast',ph:'/fæst/',mn:'快速的',ds:'让动作速度变快',cat:'hard',ic:'🏃'},
+  {word:'slow',ph:'/sloʊ/',mn:'缓慢的',ds:'让动作速度变慢',cat:'hard',ic:'🐢'},
+  {word:'move',ph:'/muːv/',mn:'移动',ds:'让设备移动',cat:'hard',ic:'🚗'},
+  {word:'get',ph:'/ɡet/',mn:'得到；获得',ds:'获取传感器读到的数据',cat:'hard',ic:'📥'},
+  {word:'sonar',ph:'/ˈsoʊnɑːr/',mn:'声纳',ds:'超声波测距传感器',cat:'hard',ic:'📡'},
+  {word:'black',ph:'/blæk/',mn:'黑色',ds:'识别黑色，用于巡线',cat:'hard',ic:'⬛'},
+  {word:'line',ph:'/laɪn/',mn:'线',ds:'地面上的轨迹线',cat:'hard',ic:'➖'},
+  {word:'angle',ph:'/ˈæŋɡl/',mn:'角度；角；观点',ds:'转动或摆动的角度',cat:'hard',ic:'📐'},
+  {word:'turn',ph:'/tɜːrn/',mn:'转动；转向；转弯',ds:'让设备转向',cat:'hard',ic:'🔄'},
+  {word:'right',ph:'/raɪt/',mn:'正确的；右边的；右侧',ds:'右边的方向',cat:'hard',ic:'➡️'},
+  {word:'set',ph:'/set/',mn:'设置；确定',ds:'设定一个数值',cat:'hard',ic:'⚙️'},
+  {word:'times',ph:'/taɪmz/',mn:'时间；次数；计时',ds:'重复执行的次数',cat:'hard',ic:'🔢'},
+  {word:'front',ph:'/frʌnt/',mn:'在前的；前面的；前部的',ds:'前方',cat:'hard',ic:'▶️'},
+  {word:'back',ph:'/bæk/',mn:'后面的；过去的；背后的',ds:'后方',cat:'hard',ic:'◀️'},
+  {word:'vertical',ph:'/ˈvɜːrtɪkl/',mn:'垂直的；纵向的；直立的',ds:'与地面垂直的方向',cat:'hard',ic:'📏'},
+  {word:'aim',ph:'/eɪm/',mn:'目的；目标；瞄准',ds:'要瞄准到达的目标',cat:'hard',ic:'🎯'},
   {word:'input',ph:'/ˈɪnpʊt/',mn:'输入',ds:'从外部读取数据（cin）',cat:'soft',ic:'⌨️'},
   {word:'output',ph:'/ˈaʊtpʊt/',mn:'输出',ds:'向屏幕打印数据（cout）',cat:'soft',ic:'📤'},
   {word:'turn',ph:'/tɜːn/',mn:'转动，旋转',ds:'让角色转向指定方向',cat:'soft',ic:'🔄'},
@@ -417,7 +421,8 @@ function anim(word, cat){
     perfect:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">'+em('🥇',46,'animation:pulse 1.5s ease-in-out infinite;')+'<div style="font-size:14px;font-weight:700;color:'+P+';">Accepted! 满分通过</div></div>',
     long:'<div style="width:100%;height:100%;background:'+B+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;"><div style="font-family:Consolas,monospace;font-size:13px;color:'+P+';">long long n;</div><div style="font-family:Consolas,monospace;font-size:11px;color:#718096;animation:fadeUp 2s ease infinite;">9223372036854775807</div><div style="font-size:11px;color:'+P+';">超大整数</div></div>',
   };
-  return scenes[word] || '<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;"><span style="font-size:48px;animation:float 2s ease-in-out infinite;">📖</span><span style="font-size:13px;font-family:Consolas,monospace;color:'+P+';font-weight:700;">'+word+'</span></div>';
+  var fbIc='📖';for(var fi=0;fi<words.length;fi++){if(words[fi].word===word){fbIc=words[fi].ic||fbIc;break;}}
+  return scenes[word] || '<div style="width:100%;height:100%;background:'+B+';display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;"><span style="font-size:48px;animation:float 2s ease-in-out infinite;">'+fbIc+'</span><span style="font-size:13px;font-family:Consolas,monospace;color:'+P+';font-weight:700;">'+word+'</span></div>';
 }
 
 var catOrder=['soft','hard','l2','l3','l4','l5','l6'];
